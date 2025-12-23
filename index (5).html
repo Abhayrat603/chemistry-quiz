@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chemistry Objective – Short Questions</title>
+
+<style>
+body{font-family:Arial;background:#eef2ff;padding:20px}
+.box{max-width:800px;margin:auto;background:#fff;padding:20px;border-radius:10px}
+.option{background:#eef;padding:8px;margin:6px 0;border-radius:6px;cursor:pointer}
+.option:hover{background:#dce6ff}
+.correct{background:#c8f7c5}
+.wrong{background:#f7c5c5}
+button{padding:8px 14px;margin:6px;border:none;border-radius:6px;color:#fff}
+#start,#next{background:#4CAF50}
+#prev{background:#2196F3}
+.answer{margin-top:10px;padding:10px;background:#f9f9f9;border-left:4px solid #4CAF50}
+</style>
+</head>
+
+<body>
+
+<div class="box" id="startBox">
+<h2 align="center">Chemistry Objective Practice</h2>
+<p>अपना नाम लिखें:</p>
+<input id="name" style="width:100%;padding:8px">
+<br><br>
+<button id="start" onclick="startQuiz()">Start</button>
+</div>
+
+<div class="box" id="quizBox" style="display:none">
+<h3 id="welcome"></h3>
+<p id="question"></p>
+
+<div id="options"></div>
+
+<div id="answer" class="answer" style="display:none"></div>
+
+<button id="prev" onclick="prevQ()">⬅ Previous</button>
+<button id="next" onclick="nextQ()">Next ➡</button>
+
+<p><b>Attempted:</b> <span id="done">0</span> / 50</p>
+</div>
+
+<script>
+const quiz = [
+// Transition Elements
+["संक्रमण तत्व किसे कहते हैं?",["आंशिक भरी d-कक्षा","पूर्ण कक्षा","अधातु","गैस"],0],
+["संक्रमण तत्व रंगीन क्यों होते हैं?",["d–d संक्रमण","आयनिक बंध","परमाणु भार","आकार"],0],
+["संक्रमण तत्व पैरामैग्नेटिक क्यों होते हैं?",["अविवाहित इलेक्ट्रॉन","पूर्ण कक्षा","कम घनत्व","आयनिक बंध"],0],
+["परिवर्तनशील ऑक्सीकरण अवस्था क्यों होती है?",["s–d समान ऊर्जा","कम आकार","पूर्ण कक्षा","कम घनत्व"],0],
+["Zn संक्रमण तत्व क्यों नहीं है?",["d-कक्षा पूर्ण","s-कक्षा रिक्त","p-कक्षा भरी","कम घनत्व"],0],
+["सबसे सामान्य oxidation state?",["+2, +3","+1","+4","+5"],0],
+["d–d transition क्यों होता है?",["ऊर्जा स्तर विभाजन","नाभिकीय आकर्षण","आयनिक बंध","परमाणु भार"],0],
+["संक्रमण तत्व catalyst क्यों होते हैं?",["अपूर्ण d-कक्षा","बड़ा आकार","कम घनत्व","पूर्ण कक्षा"],0],
+["संक्रमण तत्व complex क्यों बनाते हैं?",["रिक्त d-कक्षा","कम घनत्व","बड़ा आकार","पूर्ण कक्षा"],0],
+["संक्रमण तत्वों का गलनांक अधिक क्यों?",["मजबूत धात्विक बंध","कम घनत्व","आयनिक बंध","कम भार"],0],
+
+// Lanthanides
+["Lanthanide contraction क्या है?",["आकार में कमी","आकार में वृद्धि","ऊर्जा वृद्धि","घनत्व कमी"],0],
+["Lanthanide contraction का कारण?",["4f कमजोर shielding","5d कक्षा","कम नाभिक","बड़ा आकार"],0],
+["Lanthanides की सामान्य oxidation state?",["+3","+2","+4","+1"],0],
+["Lanthanides inner transition क्यों?",["4f कक्षा","3d कक्षा","5d कक्षा","6s कक्षा"],0],
+["Lanthanides का separation कठिन क्यों?",["समान गुण","कम घनत्व","बड़ा आकार","कम भार"],0],
+["Lanthanides किस block के?",["f-block","d-block","p-block","s-block"],0],
+["Lanthanides रंगीन क्यों?",["f–f संक्रमण","d–d संक्रमण","आयनिक बंध","धात्विक बंध"],0],
+["Lanthanides के गुण समान क्यों?",["समान आयनिक त्रिज्या","समान भार","कम घनत्व","समान आवेश"],0],
+["La से Lu तक क्या घटता है?",["आकार","ऊर्जा","घनत्व","आवेश"],0],
+["Actinides में oxidation state?",["परिवर्तनशील","स्थिर","+3","+2"],0],
+
+// Coordination
+["Werner सिद्धांत किसने दिया?",["Alfred Werner","Lewis","Arrhenius","Bohr"],0],
+["Primary valency बराबर होती है?",["Oxidation state","CN","Charge","Ligand"],0],
+["Secondary valency बराबर होती है?",["Coordination number","Charge","Oxidation","Density"],0],
+["Coordination number क्या है?",["Ligand संख्या","Charge","Bond","Electron"],0],
+["Ligand क्या है?",["Electron दाता","Electron ग्राही","Proton दाता","Ion"],0],
+["Primary valency कैसी होती है?",["आयनीकरण योग्य","सहसंयोजक","स्थिर","कमजोर"],0],
+["Secondary valency कैसी होती है?",["सहसंयोजक","आयनीकरण योग्य","आयनिक","कमजोर"],0],
+["[Co(NH3)6]Cl3 में CN?",["6","4","2","8"],0],
+["Isomerism का कारण?",["स्थानिक व्यवस्था","भार","आवेश","घनत्व"],0],
+["Ligand किस बंध से जुड़ता है?",["सहसंयोजक","आयनिक","धात्विक","हाइड्रोजन"],0],
+
+// Electrochemistry & Basics
+["Electrochemical series क्या है?",["Electrode potential सूची","धातु सूची","अम्ल सूची","क्षार सूची"],0],
+["Electrochemical series का उपयोग?",["विस्थापन","संयोजन","दहन","अपघटन"],0],
+["Oxidation क्या है?",["Electron loss","Electron gain","Proton loss","Energy loss"],0],
+["Reduction क्या है?",["Electron gain","Electron loss","Proton loss","Energy loss"],0],
+["EMF का अर्थ?",["विभवांतर","ऊर्जा","धारा","आवेश"],0],
+["First law आधारित है?",["ऊर्जा संरक्षण","द्रव्यमान","एंट्रॉपी","कार्य"],0],
+["Entropy किसका माप?",["अव्यवस्था","ऊर्जा","कार्य","दाब"],0],
+["Gibbs energy का symbol?",["G","H","S","E"],0],
+["Lewis acid क्या है?",["Electron स्वीकारक","Electron दाता","H⁺","OH⁻"],0],
+["Lewis base क्या है?",["Electron दाता","Electron स्वीकारक","H⁺","OH⁻"],0]
+];
+
+let i=0,attempted=0,answered=[];
+function startQuiz(){
+let n=document.getElementById("name").value.trim();
+if(!n){alert("नाम लिखो");return;}
+document.getElementById("startBox").style.display="none";
+document.getElementById("quizBox").style.display="block";
+document.getElementById("welcome").innerText="Welcome, "+n;
+loadQ();
+}
+function loadQ(){
+document.getElementById("question").innerText=(i+1)+". "+quiz[i][0];
+let o=document.getElementById("options");o.innerHTML="";
+quiz[i][1].forEach((t,j)=>{
+let d=document.createElement("div");
+d.className="option";d.innerText=t;
+if(answered[i]!=null){
+if(j===quiz[i][2]) d.classList.add("correct");
+if(j===answered[i] && j!==quiz[i][2]) d.classList.add("wrong");
+}else d.onclick=()=>check(j);
+o.appendChild(d);
+});
+document.getElementById("answer").style.display=answered[i]!=null?"block":"none";
+document.getElementById("answer").innerHTML="✅ सही उत्तर: <b>"+quiz[i][1][quiz[i][2]]+"</b>";
+document.getElementById("done").innerText=attempted;
+}
+function check(s){answered[i]=s;attempted++;loadQ();}
+function nextQ(){if(i<quiz.length-1){i++;loadQ();}}
+function prevQ(){if(i>0){i--;loadQ();}}
+</script>
+
+</body>
+</html>
